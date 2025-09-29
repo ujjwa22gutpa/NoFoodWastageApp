@@ -1,0 +1,212 @@
+{
+  "info": {
+    "name": "Food Connect - Phase 2 Email Verification",
+    "description": "Complete test collection for Phase 2 Email Verification System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Register User (Email Verification)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Postman Test User\",\n  \"email\": \"postmantest@example.com\",\n  \"password\": \"testpass123\",\n  \"role\": \"donor\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/register",
+          "host": ["{{baseUrl}}"],
+          "path": ["auth", "register"]
+        },
+        "description": "Register a new user. Should create unverified account and send verification email."
+      },
+      "response": []
+    },
+    {
+      "name": "2. Login (Unverified) - Should Fail",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"postmantest@example.com\",\n  \"password\": \"testpass123\",\n  \"role\": \"donor\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["auth", "login"]
+        },
+        "description": "Try to login with unverified account. Should fail with status 401."
+      },
+      "response": []
+    },
+    {
+      "name": "3. Verify Email (Dev Mode)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/auth/verify-email?token=dev-mode-verification-token&email=postmantest@example.com",
+          "host": ["{{baseUrl}}"],
+          "path": ["auth", "verify-email"],
+          "query": [
+            {
+              "key": "token",
+              "value": "dev-mode-verification-token"
+            },
+            {
+              "key": "email", 
+              "value": "postmantest@example.com"
+            }
+          ]
+        },
+        "description": "Verify email using development mode token. Should succeed with status 200."
+      },
+      "response": []
+    },
+    {
+      "name": "4. Login (Verified) - Should Succeed",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"postmantest@example.com\",\n  \"password\": \"testpass123\",\n  \"role\": \"donor\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["auth", "login"]
+        },
+        "description": "Login with verified account. Should succeed and return JWT token."
+      },
+      "response": []
+    },
+    {
+      "name": "5. Resend Verification Email",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"postmantest@example.com\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/resend-verification",
+          "host": ["{{baseUrl}}"],
+          "path": ["auth", "resend-verification"]
+        },
+        "description": "Resend verification email. Should handle already verified users appropriately."
+      },
+      "response": []
+    },
+    {
+      "name": "6. Test Invalid Token",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/auth/verify-email?token=invalid-token",
+          "host": ["{{baseUrl}}"],
+          "path": ["auth", "verify-email"],
+          "query": [
+            {
+              "key": "token",
+              "value": "invalid-token"
+            }
+          ]
+        },
+        "description": "Test with invalid verification token. Should fail with status 400."
+      },
+      "response": []
+    },
+    {
+      "name": "7. Test Missing Token",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/auth/verify-email",
+          "host": ["{{baseUrl}}"],
+          "path": ["auth", "verify-email"]
+        },
+        "description": "Test without verification token. Should fail with status 400."
+      },
+      "response": []
+    },
+    {
+      "name": "8. Resend for Non-existent Email",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"nonexistent@example.com\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/resend-verification",
+          "host": ["{{baseUrl}}"],
+          "path": ["auth", "resend-verification"]
+        },
+        "description": "Test resend with non-existent email. Should fail with status 404."
+      },
+      "response": []
+    },
+    {
+      "name": "9. Register Duplicate Email",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Duplicate Test\",\n  \"email\": \"postmantest@example.com\",\n  \"password\": \"testpass123\",\n  \"role\": \"donor\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/register",
+          "host": ["{{baseUrl}}"],
+          "path": ["auth", "register"]
+        },
+        "description": "Try to register with existing email. Should fail with status 409."
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api",
+      "type": "string"
+    }
+  ]
+}
